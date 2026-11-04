@@ -45,10 +45,25 @@ namespace TogglDesktop
             Toggl.OnProjectAutocomplete += this.onProjectAutocomplete;
 
             this.selectCurrentLanguage();
-            this.mirrorUrlTextBox.Text = Toggl.GetMirrorUrl();
-            this.localModeCheckBox.IsChecked = LocalModeStore.IsEnabled;
+
+            // 这两个值只存在本机文件里，必须从文件读，不能从原生库读：
+            // 本窗口在 MainWindow 构造时就创建，早于 Toggl.StartUI()，
+            // 那时库端的全局状态尚未从文件恢复，读到的永远是空串。
+            this.syncLocalOnlySettings();
 
             this.Closing += OnClosing;
+        }
+
+        /// <summary>
+        /// 同步"不参与云端设置"的两项本机配置：镜像推送地址与本地模式开关。
+        ///
+        /// 每次窗口显示前都重新读一次文件，保证界面上看到的，
+        /// 就是文件里存的、也就是下次启动会生效的那个值。
+        /// </summary>
+        private void syncLocalOnlySettings()
+        {
+            this.mirrorUrlTextBox.Text = MirrorUrlStore.Load();
+            this.localModeCheckBox.IsChecked = LocalModeStore.IsEnabled;
         }
 
         #region language
@@ -115,6 +130,12 @@ namespace TogglDesktop
 
             if (open)
             {
+                // 窗口是单例，整个进程只构造一次，这里补一次从文件回填，
+                // 否则界面上会一直停在首次构造时的旧值。
+                // 只在窗口尚未显示时回填，避免冲掉用户正在编辑的内容。
+                if (!this.IsVisible)
+                    this.syncLocalOnlySettings();
+
                 this.Show();
                 this.Activate();
             }

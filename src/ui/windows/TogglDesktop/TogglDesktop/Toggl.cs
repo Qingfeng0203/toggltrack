@@ -1297,12 +1297,17 @@ public static partial class Toggl
     {
         try
         {
-            return toggl_mirror_url() ?? string.Empty;
+            var applied = toggl_mirror_url();
+            if (!string.IsNullOrEmpty(applied))
+                return applied;
         }
         catch (Exception)
         {
-            return string.Empty;
         }
+
+        // 库端还没从文件恢复（例如在 Toggl.StartUI() 之前就构造了窗口），
+        // 这时以本机文件为准：它是持久化的唯一真源，也是下次启动会生效的值。
+        return MirrorUrlStore.Load();
     }
 
     /// <summary>当前是否运行在本地模式（免登录、不联网）。</summary>
