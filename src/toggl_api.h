@@ -196,6 +196,8 @@ extern "C" {
         uint8_t ActiveTab;
         uint8_t ColorTheme;
         bool_t ForceIgnoreCert;
+        bool_t StopTimerOnIdle;
+        int64_t StopTimerOnIdleMinutes;
     } TogglSettingsView;
 
     typedef struct {
@@ -952,6 +954,14 @@ typedef enum {
     TOGGL_EXPORT bool_t toggl_set_settings_idle_minutes(
         void *context,
         const uint64_t idle_minutes);
+
+    TOGGL_EXPORT bool_t toggl_set_settings_stop_timer_on_idle(
+        void *context,
+        const bool_t enabled);
+
+    TOGGL_EXPORT bool_t toggl_set_settings_stop_timer_on_idle_minutes(
+        void *context,
+        const uint64_t minutes);
 
     TOGGL_EXPORT bool_t toggl_set_settings_focus_on_shortcut(
         void *context,

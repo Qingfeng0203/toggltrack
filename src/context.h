@@ -179,6 +179,10 @@ class TOGGL_INTERNAL_EXPORT Context : public TimelineDatasource {
 
     error SetSettingsIdleMinutes(const Poco::UInt64 idle_minutes);
 
+    error SetSettingsStopTimerOnIdle(const bool enabled);
+
+    error SetSettingsStopTimerOnIdleMinutes(const Poco::UInt64 minutes);
+
     error SetSettingsFocusOnShortcut(const bool focus_on_shortcut);
 
     error SetSettingsReminderMinutes(const Poco::UInt64 reminder_minutes);
@@ -513,9 +517,7 @@ class TOGGL_INTERNAL_EXPORT Context : public TimelineDatasource {
 
     error ToSAccept();
 
-    void SetIdleSeconds(const Poco::UInt64 idle_seconds) {
-        idle_.SetIdleSeconds(idle_seconds, user_);
-    }
+    void SetIdleSeconds(const Poco::UInt64 idle_seconds);
 
     void LoadMore();
 

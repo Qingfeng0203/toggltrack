@@ -165,6 +165,43 @@
                                        Text="{DynamicResource s_minutes}"
                                        IsEnabled="{Binding ElementName=idleDetectionCheckBox, Path=IsChecked}"/>
                         </Grid>
+                        <!-- 停止计时：空闲提醒时间点到达后，再按这里设定的空闲时长自动结束当前计时 -->
+                        <TextBlock Style="{DynamicResource Toggl.BodyText}" Margin="0 24 0 0"
+                                   Text="{DynamicResource s_stop_timer_on_idle}" />
+                        <TextBlock Style="{DynamicResource Toggl.CaptionText}" Margin="0 4 0 0"
+                                   Width="420" HorizontalAlignment="Left" TextWrapping="Wrap"
+                                   Text="{DynamicResource s_stop_timer_on_idle_hint}" />
+                        <Grid Margin="0 8 0 0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="136" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <mah:ToggleSwitch Grid.Column="0"
+                                              VerticalAlignment="Center"
+                                              Name="stopTimerOnIdleCheckBox" x:FieldModifier="private" />
+                            <TextBlock Grid.Column="1"
+                                       VerticalAlignment="Center"
+                                       Style="{DynamicResource Toggl.BodyText}"
+                                       Text="{DynamicResource s_stop_after}"
+                                       IsEnabled="{Binding ElementName=stopTimerOnIdleCheckBox, Path=IsChecked}"/>
+                            <TextBox Grid.Column="2"
+                                     Width="64"
+                                     Margin="8 0"
+                                     Name="stopTimerOnIdleMinutesTextBox" x:FieldModifier="private"
+                                     IsEnabled="{Binding ElementName=stopTimerOnIdleCheckBox, Path=IsChecked}"
+                                     TextAlignment="Right">
+                                <i:Interaction.Behaviors>
+                                    <behaviors:NumericInputTextBoxBehavior />
+                                </i:Interaction.Behaviors>
+                            </TextBox>
+                            <TextBlock Grid.Column="3"
+                                       VerticalAlignment="Center"
+                                       Style="{DynamicResource Toggl.BodyText}"
+                                       Text="{DynamicResource s_minutes}"
+                                       IsEnabled="{Binding ElementName=stopTimerOnIdleCheckBox, Path=IsChecked}"/>
+                        </Grid>
                         <TextBlock Style="{DynamicResource Toggl.BodyText}" Margin="0 24 0 0"
                                    Text="{DynamicResource s_pomodoro_timer}" />
                         <TextBlock Style="{DynamicResource Toggl.CaptionText}" Margin="0 4 0 0"

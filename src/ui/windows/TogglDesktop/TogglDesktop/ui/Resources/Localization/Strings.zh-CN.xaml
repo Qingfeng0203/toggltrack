@@ -234,6 +234,9 @@
     <system:String x:Key="s_stop_2">停止</system:String>
     <system:String x:Key="s_stop_time_entry">停止计时</system:String>
     <system:String x:Key="s_stop_timer_automatically">自动停止计时</system:String>
+    <system:String x:Key="s_stop_after">空闲达到</system:String>
+    <system:String x:Key="s_stop_timer_on_idle">停止计时</system:String>
+    <system:String x:Key="s_stop_timer_on_idle_hint">开启后，离开电脑且计时仍在运行时，先达到上方空闲提醒的时间点，再达到下面设定的空闲时长，就会自动结束当前计时。需要先开启空闲提醒。</system:String>
     <system:String x:Key="s_suggest_a_feature">功能建议</system:String>
     <system:String x:Key="s_sunday">星期日</system:String>
     <system:String x:Key="s_sync">同步</system:String>

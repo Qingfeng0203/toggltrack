@@ -1420,6 +1420,23 @@ error Migrations::migrateSettings() {
         return err;
     }
 
+    // 空闲到点自动停止计时（默认关闭，默认 5 分钟）
+    err = db_->Migrate(
+        "settings.stop_timer_on_idle",
+        "ALTER TABLE settings "
+        "ADD COLUMN stop_timer_on_idle INTEGER NOT NULL DEFAULT 0;");
+    if (err != noError) {
+        return err;
+    }
+
+    err = db_->Migrate(
+        "settings.stop_timer_on_idle_minutes",
+        "ALTER TABLE settings "
+        "ADD COLUMN stop_timer_on_idle_minutes INTEGER NOT NULL DEFAULT 5;");
+    if (err != noError) {
+        return err;
+    }
+
     return noError;
 }
 

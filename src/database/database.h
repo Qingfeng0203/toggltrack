@@ -135,6 +135,10 @@ class TOGGL_INTERNAL_EXPORT Database {
 
     error SetSettingsForceIgnoreCert(const bool& force_ignore_cert);
 
+    error SetSettingsStopTimerOnIdle(const bool &enabled);
+
+    error SetSettingsStopTimerOnIdleMinutes(const Poco::UInt64 minutes);
+
     error SetSettingsRemindTimes(
         const std::string &remind_starts,
         const std::string &remind_ends);

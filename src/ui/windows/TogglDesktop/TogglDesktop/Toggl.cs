@@ -507,6 +507,16 @@ public static partial class Toggl
             return false;
         }
 
+        if (!toggl_set_settings_stop_timer_on_idle(ctx,
+                                                   settings.StopTimerOnIdle)) {
+            return false;
+        }
+
+        if (!toggl_set_settings_stop_timer_on_idle_minutes(ctx,
+                (ulong)settings.StopTimerOnIdleMinutes)) {
+            return false;
+        }
+
         if (!toggl_set_settings_reminder_minutes(ctx,
                 (ulong)settings.ReminderMinutes)) {
             return false;

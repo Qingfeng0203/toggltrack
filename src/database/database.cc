@@ -424,7 +424,8 @@ error Database::LoadSettings(Settings *settings) {
                   "open_editor_on_shortcut, has_seen_beta_offering, "
                   "pomodoro, pomodoro_minutes, "
                   "pomodoro_break, pomodoro_break_minutes, stop_entry_on_shutdown_sleep, show_touch_bar, active_tab, color_theme, "
-                  "force_ignore_cert, start_autotracker_without_suggestions "
+                  "force_ignore_cert, start_autotracker_without_suggestions, "
+                  "stop_timer_on_idle, stop_timer_on_idle_minutes "
                   "from settings "
                   "limit 1",
                   into(settings->use_idle_detection),
@@ -460,6 +461,8 @@ error Database::LoadSettings(Settings *settings) {
                   into(settings->color_theme),
                   into(settings->force_ignore_cert),
                   into(settings->start_autotracker_without_suggestions),
+                  into(settings->stop_timer_on_idle),
+                  into(settings->stop_timer_on_idle_minutes),
                   limit(1),
                   now;
     } catch(const Poco::Exception& exc) {
@@ -869,6 +872,18 @@ error Database::SetSettingsColorTheme(const uint8_t &color_theme) {
 
 error Database::SetSettingsForceIgnoreCert(const bool &force_ignore_cert) {
     return setSettingsValue("force_ignore_cert", force_ignore_cert);
+}
+
+error Database::SetSettingsStopTimerOnIdle(const bool &enabled) {
+    return setSettingsValue("stop_timer_on_idle", enabled);
+}
+
+error Database::SetSettingsStopTimerOnIdleMinutes(const Poco::UInt64 minutes) {
+    Poco::UInt64 new_value = minutes;
+    if (new_value < 1) {
+        new_value = 1;
+    }
+    return setSettingsValue("stop_timer_on_idle_minutes", new_value);
 }
 
 template<typename T>

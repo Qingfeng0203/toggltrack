@@ -24,6 +24,8 @@ class TOGGL_INTERNAL_EXPORT Settings : public BaseModel {
     , on_top(false)
     , reminder(false)
     , idle_minutes(0)
+    , stop_timer_on_idle(false)
+    , stop_timer_on_idle_minutes(5)
     , focus_on_shortcut(true)
     , reminder_minutes(0)
     , manual_mode(false)
@@ -60,6 +62,10 @@ class TOGGL_INTERNAL_EXPORT Settings : public BaseModel {
     bool on_top;
     bool reminder;
     Poco::Int64 idle_minutes;
+    // 离开电脑且计时仍在运行时，空闲达到设定分钟数后自动结束当前计时。
+    // 需要先开启空闲提醒（idle_minutes），在空闲提醒时间点之后才生效。
+    bool stop_timer_on_idle;
+    Poco::Int64 stop_timer_on_idle_minutes;
     bool focus_on_shortcut;
     Poco::Int64 reminder_minutes;
     bool manual_mode;

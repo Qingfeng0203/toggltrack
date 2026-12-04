@@ -234,6 +234,9 @@
     <system:String x:Key="s_stop_2">stop</system:String>
     <system:String x:Key="s_stop_time_entry">Stop time entry</system:String>
     <system:String x:Key="s_stop_timer_automatically">Stop timer automatically</system:String>
+    <system:String x:Key="s_stop_after">Stop after</system:String>
+    <system:String x:Key="s_stop_timer_on_idle">Stop timer on idle</system:String>
+    <system:String x:Key="s_stop_timer_on_idle_hint">When this is on and a timer is running while you are away, the running time entry is stopped automatically once the idle notification threshold has been reached and the idle time below has elapsed. Requires idle notification above to be enabled.</system:String>
     <system:String x:Key="s_suggest_a_feature">Suggest a feature</system:String>
     <system:String x:Key="s_sunday">Sunday</system:String>
     <system:String x:Key="s_sync">Sync</system:String>

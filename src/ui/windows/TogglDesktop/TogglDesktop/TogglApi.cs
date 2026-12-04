@@ -319,6 +319,9 @@ public         byte ActiveTab;
 public         byte ColorTheme;
 [MarshalAs(UnmanagedType.I1)]
 public         bool ForceIgnoreCert;
+[MarshalAs(UnmanagedType.I1)]
+public         bool StopTimerOnIdle;
+public         Int64 StopTimerOnIdleMinutes;
 
 public override string ToString()
 {
@@ -1420,6 +1423,19 @@ private static extern bool toggl_set_settings_color_theme(
 private static extern bool toggl_set_settings_idle_minutes(
         IntPtr context,
         UInt64 idle_minutes);
+
+[DllImport(dll, CharSet = charset, CallingConvention = convention)]
+[return:MarshalAs(UnmanagedType.I1)]
+private static extern bool toggl_set_settings_stop_timer_on_idle(
+        IntPtr context,
+[MarshalAs(UnmanagedType.I1)]
+        bool enabled);
+
+[DllImport(dll, CharSet = charset, CallingConvention = convention)]
+[return:MarshalAs(UnmanagedType.I1)]
+private static extern bool toggl_set_settings_stop_timer_on_idle_minutes(
+        IntPtr context,
+        UInt64 minutes);
 
 [DllImport(dll, CharSet = charset, CallingConvention = convention)]
 [return:MarshalAs(UnmanagedType.I1)]

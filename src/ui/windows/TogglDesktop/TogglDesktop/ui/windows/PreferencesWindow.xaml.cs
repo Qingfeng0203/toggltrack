@@ -158,6 +158,9 @@ namespace TogglDesktop
             this.idleDetectionCheckBox.IsChecked = settings.UseIdleDetection;
             this.idleDetectionDurationTextBox.Text = settings.IdleMinutes.ToString();
 
+            this.stopTimerOnIdleCheckBox.IsChecked = settings.StopTimerOnIdle;
+            this.stopTimerOnIdleMinutesTextBox.Text = settings.StopTimerOnIdleMinutes.ToString();
+
             this.enablePomodoroCheckBox.IsChecked = settings.Pomodoro;
             this.pomodoroTimerDuration.Text = settings.PomodoroMinutes.ToString();
 
@@ -345,6 +348,9 @@ namespace TogglDesktop
 
                 UseIdleDetection = isChecked(this.idleDetectionCheckBox),
                 IdleMinutes = toLong(this.idleDetectionDurationTextBox.Text),
+
+                StopTimerOnIdle = isChecked(this.stopTimerOnIdleCheckBox),
+                StopTimerOnIdleMinutes = Math.Max(1, toLong(this.stopTimerOnIdleMinutesTextBox.Text)),
 
                 RecordTimeline = isChecked(this.recordTimelineCheckBox),
                 OnTop = isChecked(this.onTopCheckBox),

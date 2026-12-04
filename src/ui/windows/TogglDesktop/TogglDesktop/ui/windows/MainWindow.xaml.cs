@@ -199,6 +199,7 @@ namespace TogglDesktop
             this.miniTimer = new MiniTimerWindow(this);
 
             this.IsVisibleChanged += this.ownChildWindows;
+            this.Activated += this.onMainWindowActivated;
         }
 
         private void initializeTaskbarIcon()
@@ -216,6 +217,36 @@ namespace TogglDesktop
             }
 
             this.IsVisibleChanged -= this.ownChildWindows;
+        }
+
+        private void onMainWindowActivated(object sender, EventArgs e)
+        {
+            this.keepMiniTimerOnTop();
+        }
+
+        /// <summary>
+        /// 把已显示的迷你计时器重新提到所有置顶窗口的最前面。
+        ///
+        /// 迷你计时器是 Topmost=True、ShowInTaskbar=False 且没有 Owner 的独立小窗。
+        /// 当主窗口因为"始终显示在其他窗口上方"也变成 Topmost 后，两个置顶窗口的
+        /// z 序由激活顺序决定：主窗口一旦被 Activate（切回窗口、点托盘、全局快捷键、
+        /// 单实例激活都会走到 ShowOnTop），就会盖住 360x44 的迷你计时器，看起来
+        /// 就像"窗口消失了"，只能靠重新开关迷你计时器（内部会再 Show 一次）恢复。
+        ///
+        /// 这里只重设 Topmost 触发 z 序刷新，不调用 Activate()，
+        /// 不会抢走主窗口的键盘焦点。
+        /// </summary>
+        private void keepMiniTimerOnTop()
+        {
+            if (this.miniTimer == null
+                || !this.IsMiniTimerVisible
+                || !this.miniTimer.IsVisible)
+            {
+                return;
+            }
+
+            this.miniTimer.Topmost = false;
+            this.miniTimer.Topmost = true;
         }
 
         private void initializeColorScheme()
@@ -386,7 +417,16 @@ namespace TogglDesktop
                 this.logoutMenuItem.InputGestureText = Localization.GetString("s_logged_out");
                 this.taskbarIcon.TrayToolTip = null;
                 this.taskbarIcon.ToolTipText = Localization.GetString("s_toggl_logged_out");
-                this.SetMiniTimerVisible(false);
+
+                // 本地模式没有真正的登出，库端偶尔会短暂上报 userID=0 或要求登录。
+                // 原逻辑在这里调 SetMiniTimerVisible(false)，会把用户"使用迷你计时器"
+                // 的偏好一并持久化写成关闭，于是每次都得重新开关一次才能恢复。
+                // 这里本地模式直接跳过；其余情况只隐藏窗口（fromApi=true），
+                // 不把登出这种临时 UI 状态写进偏好里。
+                if (!Toggl.IsLocalMode())
+                {
+                    this.SetMiniTimerVisible(false, true);
+                }
             }
             else if (Toggl.IsLocalMode())
             {
@@ -465,6 +505,9 @@ namespace TogglDesktop
             this.setGlobalShortcutsFromSettings();
             this.idleDetectionTimer.IsEnabled = settings.UseIdleDetection;
             this.Topmost = settings.OnTop;
+            // 置顶状态刚变化，重新把迷你计时器提到最前面，
+            // 否则主窗口会盖住它（表现为"迷你计时器消失"）。
+            this.keepMiniTimerOnTop();
             this.SetManualMode(settings.ManualMode, true);
         }
 
@@ -641,6 +684,8 @@ namespace TogglDesktop
             {
                 // Make sure minitimer is not off screen
                 Utils.CheckMinitimerVisibility(this.miniTimer);
+                // Make sure it is above the (possibly topmost) main window
+                this.keepMiniTimerOnTop();
             }
 
             if (!fromApi)

@@ -201,6 +201,19 @@ bool_t toggl_set_settings_idle_minutes(
     return toggl::noError == app(context)->SetSettingsIdleMinutes(idle_minutes);
 }
 
+bool_t toggl_set_settings_stop_timer_on_idle(
+    void *context,
+    const bool_t enabled) {
+    return toggl::noError == app(context)->SetSettingsStopTimerOnIdle(enabled);
+}
+
+bool_t toggl_set_settings_stop_timer_on_idle_minutes(
+    void *context,
+    const uint64_t minutes) {
+    return toggl::noError == app(context)->
+           SetSettingsStopTimerOnIdleMinutes(minutes);
+}
+
 bool_t toggl_set_settings_focus_on_shortcut(
     void *context,
     const bool_t focus_on_shortcut) {

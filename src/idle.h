@@ -28,6 +28,10 @@ class TOGGL_INTERNAL_EXPORT Idle {
         settings_ = settings;
     }
 
+    // 空闲上报链路里调用：判断此刻是否应当自动结束当前计时。
+    // 返回 true 时内部会置位，保证一次空闲周期只触发一次。
+    bool ShouldStopTimerOnIdle(const Poco::Int64 idle_seconds);
+
     void SetSleep() {
         last_sleep_started_ = time(nullptr);
     }
@@ -53,6 +57,7 @@ class TOGGL_INTERNAL_EXPORT Idle {
     Poco::Int64 last_idle_seconds_reading_;
     Poco::Int64 last_idle_started_;
     time_t last_sleep_started_;
+    bool stop_timer_triggered_;
 
     Settings settings_;
     GUI *ui_;

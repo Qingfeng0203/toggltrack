@@ -15,6 +15,8 @@ Json::Value Settings::SaveToJSON(int) const {
     json["on_top"] = on_top;
     json["reminder"] = reminder;
     json["idle_minutes"] = Json::UInt64(idle_minutes);
+    json["stop_timer_on_idle"] = stop_timer_on_idle;
+    json["stop_timer_on_idle_minutes"] = Json::UInt64(stop_timer_on_idle_minutes);
     json["focus_on_shortcut"] = focus_on_shortcut;
     json["reminder_minutes"] = Json::UInt64(reminder_minutes);
     json["manual_mode"] = manual_mode;
@@ -54,6 +56,8 @@ std::string Settings::String() const {
        << " on_top=" << on_top
        << " reminder=" << reminder
        << " idle_minutes=" << idle_minutes
+       << " stop_timer_on_idle=" << stop_timer_on_idle
+       << " stop_timer_on_idle_minutes=" << stop_timer_on_idle_minutes
        << " focus_on_shortcut=" << focus_on_shortcut
        << " reminder_minutes=" << reminder_minutes
        << " manual_mode=" << manual_mode
@@ -92,6 +96,8 @@ bool Settings::IsSame(const Settings &other) const {
             && (on_top == other.on_top)
             && (reminder == other.reminder)
             && (idle_minutes == other.idle_minutes)
+            && (stop_timer_on_idle == other.stop_timer_on_idle)
+            && (stop_timer_on_idle_minutes == other.stop_timer_on_idle_minutes)
             && (focus_on_shortcut == other.focus_on_shortcut)
             && (reminder_minutes == other.reminder_minutes)
             && (manual_mode == other.manual_mode)

@@ -18,7 +18,38 @@ Idle::Idle(GUI *ui)
     : last_idle_seconds_reading_(0)
 , last_idle_started_(0)
 , last_sleep_started_(0)
+, stop_timer_triggered_(false)
 , ui_(ui) {
+}
+
+bool Idle::ShouldStopTimerOnIdle(const Poco::Int64 idle_seconds) {
+    if (!settings_.stop_timer_on_idle || stop_timer_triggered_) {
+        return false;
+    }
+
+    // 需求要求"空闲提醒的时间点触发之后"才生效。
+    // last_idle_started_ 正是空闲提醒阈值到达时记下的空闲起点。
+    if (!last_idle_started_) {
+        return false;
+    }
+
+    Poco::Int64 minutes = settings_.stop_timer_on_idle_minutes;
+    if (minutes <= 0) {
+        return false;
+    }
+
+    // 如果用户把停止时间配得比空闲提醒还短，按空闲提醒时间算，
+    // 否则"提醒还没触发"会让这个配置永远不生效。
+    if (settings_.idle_minutes > minutes) {
+        minutes = settings_.idle_minutes;
+    }
+
+    if (idle_seconds < minutes * 60) {
+        return false;
+    }
+
+    stop_timer_triggered_ = true;
+    return true;
 }
 
 void Idle::SetIdleSeconds(
@@ -105,6 +136,8 @@ void Idle::computeIdleState(
         logger.debug("User is not idle since ", now);
 
         last_idle_started_ = 0;
+        // 用户已回到电脑，允许下一轮空闲周期再次触发自动停止。
+        stop_timer_triggered_ = false;
     }
 }
 

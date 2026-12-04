@@ -2165,6 +2165,29 @@ error Context::SetSettingsIdleMinutes(const Poco::UInt64 idle_minutes) {
         db()->SetSettingsIdleMinutes(idle_minutes));
 }
 
+error Context::SetSettingsStopTimerOnIdle(const bool enabled) {
+    return applySettingsSaveResultToUI(
+        db()->SetSettingsStopTimerOnIdle(enabled));
+}
+
+error Context::SetSettingsStopTimerOnIdleMinutes(const Poco::UInt64 minutes) {
+    return applySettingsSaveResultToUI(
+        db()->SetSettingsStopTimerOnIdleMinutes(minutes));
+}
+
+void Context::SetIdleSeconds(const Poco::UInt64 idle_seconds) {
+    idle_.SetIdleSeconds(idle_seconds, user_);
+
+    // 空闲提醒时间点到达之后，再判断"停止计时"是否开启、是否到期。
+    // Stop(true) 里的 prevent_on_app 会阻止把主窗口弹到前台，
+    // 这里是无人值守的自动操作，不该打断用户当前正在用的其他程序。
+    if (idle_.ShouldStopTimerOnIdle(idle_seconds)) {
+        logger.debug("Auto-stopping running time entry after ",
+                     idle_seconds, " seconds of inactivity");
+        Stop(true);
+    }
+}
+
 error Context::SetSettingsFocusOnShortcut(const bool focus_on_shortcut) {
     return applySettingsSaveResultToUI(
         db()->SetSettingsFocusOnShortcut(focus_on_shortcut));
