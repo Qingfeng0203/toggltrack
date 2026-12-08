@@ -21,6 +21,7 @@ namespace TogglDesktop
 
         public event MouseButtonEventHandler DescriptionLabelMouseDown;
         public event MouseButtonEventHandler ProjectLabelMouseDown;
+        public event MouseButtonEventHandler AddProjectLabelMouseDown;
 
         private double _verticalPadding;
         public double VerticalPadding
@@ -69,6 +70,11 @@ namespace TogglDesktop
         private void onProjectLabelMouseDown(object sender, MouseButtonEventArgs e)
         {
             ProjectLabelMouseDown?.Invoke(sender, e);
+        }
+
+        private void onAddProjectLabelMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            AddProjectLabelMouseDown?.Invoke(sender, e);
         }
     }
 }

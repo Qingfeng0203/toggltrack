@@ -50,6 +50,7 @@
                               VerticalPadding="2"
                               DescriptionLabelMouseDown="labelDescription_MouseDown"
                               ProjectLabelMouseDown="labelProject_MouseDown"
+                              AddProjectLabelMouseDown="labelProject_MouseDown"
                               DataContext="{Binding TimeEntryLabel}"
                               IconsPanelBackground="{Binding ElementName=rootGrid, Path=Background}"/>
 

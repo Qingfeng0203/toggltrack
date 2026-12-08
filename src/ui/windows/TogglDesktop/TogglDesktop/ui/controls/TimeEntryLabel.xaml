@@ -40,7 +40,9 @@
                    Style="{StaticResource Toggl.BodyGrayishText}"
                    Text="{DynamicResource s_add_project}"
                    TextWrapping="NoWrap"
-                   MouseLeftButtonDown="onProjectLabelMouseDown"
+                   Background="Transparent"
+                   Cursor="Hand"
+                   MouseLeftButtonDown="onAddProjectLabelMouseDown"
                    Visibility="{Binding IsAddProjectLabelVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
         <StackPanel Grid.Row="0" Grid.RowSpan="2"

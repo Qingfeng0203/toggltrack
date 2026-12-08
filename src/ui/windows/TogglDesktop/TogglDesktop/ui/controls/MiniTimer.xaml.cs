@@ -53,6 +53,14 @@ namespace TogglDesktop
             TryOpenEditViewIfRunning(e, Toggl.Project);
         }
 
+        private void onAddProjectLabelMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            // 「+ 添加项目」看起来就是可点的链接：单击打开编辑视图并定位到项目输入框。
+            // 描述 / 时长 / 已有项目名仍保持双击打开，避免误触。
+            ViewModel.tryOpenEditViewIfRunning(Toggl.Project);
+            e.Handled = true;
+        }
+
         private void onDescriptionLabelMouseDown(object sender, MouseButtonEventArgs e)
         {
             TryOpenEditViewIfRunning(e, Toggl.Description);

@@ -100,6 +100,7 @@
                                   CompactDescription="True"
                                   DescriptionLabelMouseDown="onDescriptionLabelMouseDown"
                                   ProjectLabelMouseDown="onProjectLabelMouseDown"
+                                  AddProjectLabelMouseDown="onAddProjectLabelMouseDown"
                                   IconsPanelBackground="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Background}"
                                   Visibility="{Binding DataContext.IsRunning, Converter={StaticResource BooleanToVisibilityConverter}, ElementName=timerPanel}"
                                   DataContext="{Binding TimeEntryLabelViewModel}"/>
