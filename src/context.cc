@@ -6292,6 +6292,29 @@ void Context::flushLocalTimeEntries(const std::vector<ModelChange> &changes) {
             }
 
             Json::Value json = te->SaveToJSON();
+
+            // 镜像服务端只有记录本身、没有项目表；本地新建的项目又常常
+            // 只有 GUID 没有数字 ID，光靠 pid 看不出是哪个项目。把项目名
+            // 和任务名一起带上，服务端就能直接显示可读名称。
+            // 此处仍在 user_m_ 锁内，访问 related 是安全的。
+            Project *project = nullptr;
+            if (te->PID()) {
+                project = user_->related.ProjectByID(te->PID());
+            } else if (!te->ProjectGUID().empty()) {
+                project = user_->related.ProjectByGUID(te->ProjectGUID());
+            }
+            if (project) {
+                json["project_name"] =
+                    Formatter::EscapeJSONString(project->Name());
+            }
+            if (te->TID()) {
+                Task *task = user_->related.TaskByID(te->TID());
+                if (task) {
+                    json["task_name"] =
+                        Formatter::EscapeJSONString(task->Name());
+                }
+            }
+
             if (te->DeletedAt() > 0) {
                 // 服务端按 guid 归档，删除也要让远端知道
                 json["deleted_at"] = Json::Int64(te->DeletedAt());

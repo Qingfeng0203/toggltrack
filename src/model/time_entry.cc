@@ -518,14 +518,12 @@ Json::Value TimeEntry::SaveToJSON(int apiVersion) const {
             n["wid"] = Json::UInt64(WID());
         }
         n["guid"] = GUID();
-        if (!PID() && !ProjectGUID().empty()) {
-            n["pid"] = ProjectGUID();
-        } else {
-            n["pid"] = Json::UInt64(PID());
-        }
-
+        // 本地新建的项目没有数字 ID，只有 GUID。必须先判 PID 再退回
+        // ProjectGUID；原来的两段判断会把 GUID 无条件覆盖成 null。
         if (PID()) {
             n["pid"] = Json::UInt64(PID());
+        } else if (!ProjectGUID().empty()) {
+            n["pid"] = ProjectGUID();
         } else {
             n["pid"] = Json::nullValue;
         }
@@ -544,14 +542,11 @@ Json::Value TimeEntry::SaveToJSON(int apiVersion) const {
             n["workspace_id"] = Json::UInt64(WID());
         }
         n["guid"] = GUID();
-        if (!PID() && !ProjectGUID().empty()) {
-            n["project_id"] = ProjectGUID();
-        } else {
-            n["project_id"] = Json::UInt64(PID());
-        }
-
+        // 同 v8：本地项目只有 GUID，避免被后面的 null 覆盖。
         if (PID()) {
             n["project_id"] = Json::UInt64(PID());
+        } else if (!ProjectGUID().empty()) {
+            n["project_id"] = ProjectGUID();
         } else {
             n["project_id"] = Json::nullValue;
         }
