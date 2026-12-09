@@ -9,11 +9,6 @@ using System.Reactive.Subjects;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
-using Google.Apis.Auth.OAuth2;
-using Google.Apis.Auth.OAuth2.Flows;
-using Google.Apis.Http;
-using Google.Apis.Oauth2.v2;
-using Google.Apis.Util;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using ReactiveUI.Validation.Extensions;
@@ -28,19 +23,14 @@ namespace TogglDesktop.ViewModels
         private ValidationHelper _passwordSignupValidation;
         private ValidationHelper _selectedCountryValidation;
         private ValidationHelper _isTosCheckedValidation;
-        private HttpClientFactory _httpClientFactory;
 
         public LoginViewModel(Action loginWithSSO)
             : base(false, RxApp.TaskpoolScheduler)
         {
             Toggl.OnDisplayCountries += OnDisplayCountries;
-            Toggl.OnSettings += OnSettings;
             this.WhenAnyValue(x => x.SelectedConfirmAction,
                     x => x.HasFlag(ConfirmAction.LogIn) ? Localization.GetString("s_log_in") : Localization.GetString("s_sign_up"))
                 .ToPropertyEx(this, x => x.ConfirmButtonText);
-            this.WhenAnyValue(x => x.SelectedConfirmAction,
-                    x => x.HasFlag(ConfirmAction.LogIn) ? Localization.GetString("s_log_in_with_google") : Localization.GetString("s_sign_up_with_google"))
-                .ToPropertyEx(this, x => x.GoogleLoginButtonText);
             this.WhenAnyValue<LoginViewModel,string, ConfirmAction>(x => x.SelectedConfirmAction,
                     x =>
                     {
@@ -58,11 +48,8 @@ namespace TogglDesktop.ViewModels
                 .ObserveOn(RxApp.TaskpoolScheduler)
                 .Subscribe(_ => Toggl.GetCountries());
             ConfirmLoginSignupCommand = ReactiveCommand.CreateFromTask(ConfirmLoginSignupAsync);
-            ConfirmGoogleLoginSignupCommand = ReactiveCommand.Create(ConfirmGoogleLoginSignup);
             LoginWithSSO = ReactiveCommand.Create(loginWithSSO);
-            IsLoginSignupExecuting = ConfirmLoginSignupCommand.IsExecuting
-                .CombineLatest(ConfirmGoogleLoginSignupCommand.IsExecuting,
-                    (isExecuting1, isExecuting2) => isExecuting1 || isExecuting2);
+            IsLoginSignupExecuting = ConfirmLoginSignupCommand.IsExecuting;
             IsLoginSignupExecuting
                 .ToPropertyEx(this, x => x.IsLoading);
             IsLoginSignupExecuting
@@ -88,7 +75,6 @@ namespace TogglDesktop.ViewModels
             InitializeValidation();
         }
         public ReactiveCommand<Unit, bool> ConfirmLoginSignupCommand { get; }
-        public ReactiveCommand<Unit, Unit> ConfirmGoogleLoginSignupCommand { get; }
 
         public ReactiveCommand<Unit, Unit> LoginWithSSO { get; }
         public IObservable<bool> IsLoginSignupExecuting { get; }
@@ -128,7 +114,6 @@ namespace TogglDesktop.ViewModels
 
         public bool ShowPasswordStrength { [ObservableAsProperty] get; }
         public string ConfirmButtonText { [ObservableAsProperty] get; }
-        public string GoogleLoginButtonText { [ObservableAsProperty] get; }
         public string SignupLoginToggleText { [ObservableAsProperty] get; }
         public bool IsLoading { [ObservableAsProperty] get; }
         public bool IsViewEnabled { [ObservableAsProperty] get; }
@@ -160,19 +145,19 @@ namespace TogglDesktop.ViewModels
                 Localization.GetString("s_please_accept_the_terms"));
         }
 
-        private bool PerformValidation(bool isGoogleLogin = false)
+        private bool PerformValidation()
         {
             ShowLoginError = false;
 
-            if (!isGoogleLogin && !_emailValidation.IsValid)
+            if (!_emailValidation.IsValid)
             {
                 FocusEmail.OnNext(Unit.Default);
             }
-            else if (!isGoogleLogin && !_passwordValidation.IsValid)
+            else if (!_passwordValidation.IsValid)
             {
                 FocusPassword.OnNext(Unit.Default);
             }
-            else if (SelectedConfirmAction == ConfirmAction.SignUp && !isGoogleLogin && !_passwordSignupValidation.IsValid)
+            else if (SelectedConfirmAction == ConfirmAction.SignUp && !_passwordSignupValidation.IsValid)
             {
                 FocusPassword.OnNext(Unit.Default);
             }
@@ -224,105 +209,10 @@ namespace TogglDesktop.ViewModels
             return success;
         }
 
-        private async void ConfirmGoogleLoginSignup()
-        {
-            if (!PerformValidation(isGoogleLogin: true))
-            {
-                return;
-            }
-
-            if (SelectedConfirmAction.HasFlag(ConfirmAction.LinkSSO))
-                Toggl.SetNeedEnableSSO(SSOConfirmationCode);
-            switch (SelectedConfirmAction)
-            {
-                case ConfirmAction.LogInAndLinkSSO:
-                case ConfirmAction.LogIn:
-                    await GoogleLoginAsync();
-                    break;
-                case ConfirmAction.SignUp:
-                    await GoogleSignupAsync();
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-            if (SelectedConfirmAction.HasFlag(ConfirmAction.LinkSSO))
-            {
-                Toggl.ResetEnableSSO();
-                SelectedConfirmAction &= ~ConfirmAction.LinkSSO;
-            }
-        }
-
         private void OnDisplayCountries(List<Toggl.TogglCountryView> list)
         {
             var countriesVm = list.Select(c => new CountryViewModel(c)).ToArray();
             Dispatcher.CurrentDispatcher.Invoke(() => { Countries = countriesVm; });
-        }
-
-        private void OnSettings(bool open, Toggl.TogglSettingsView settings)
-        {
-            _httpClientFactory = HttpClientFactoryFromProxySettings(settings);
-        }
-
-        public async Task GoogleSignupAsync()
-        {
-            await GoogleAuth(accessToken => Toggl.GoogleSignup(accessToken, SelectedCountry?.ID ?? default), "Signup");
-        }
-
-        public async Task GoogleLoginAsync()
-        {
-            await GoogleAuth(accessToken => Toggl.GoogleLogin(accessToken), "Login");
-        }
-
-        private async Task GoogleAuth(Action<string> authAction, string authProcessName)
-        {
-            try
-            {
-                var credential = await ObtainGoogleUserCredentialAsync();
-                authAction(credential.Token.AccessToken);
-                await credential.RevokeTokenAsync(CancellationToken.None);
-            }
-            catch (Exception ex)
-            {
-                if (ex.Message.Contains("access_denied") ||
-                    (ex.InnerException != null &&
-                     ex.InnerException.Message.Contains("access_denied")))
-                {
-                    Toggl.NewError($"{authProcessName} process was canceled", true);
-                }
-                else
-                {
-                    Toggl.NewError(ex.Message, false);
-                }
-            }
-        }
-
-        private async Task<UserCredential> ObtainGoogleUserCredentialAsync()
-        {
-            var initializer = new GoogleAuthorizationCodeFlow.Initializer
-            {
-                ClientSecrets = new ClientSecrets
-                {
-                    ClientId = "426090949585-uj7lka2mtanjgd7j9i6c4ik091rcv6n5.apps.googleusercontent.com",
-                    ClientSecret = "6IHWKIfTAMF7cPJsBvoGxYui"
-                },
-                HttpClientFactory = _httpClientFactory
-            };
-            var credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
-                initializer,
-                new[]
-                {
-                    Oauth2Service.Scope.UserinfoEmail,
-                    Oauth2Service.Scope.UserinfoProfile
-                },
-                "user",
-                CancellationToken.None);
-            var isTokenExpired = credential.Token.IsExpired(SystemClock.Default);
-            if (isTokenExpired)
-            {
-                await credential.RefreshTokenAsync(CancellationToken.None);
-            }
-
-            return credential;
         }
 
         private async Task<bool> ConfirmAsync(Func<string, string, long, bool> confirmAction)
@@ -383,26 +273,7 @@ namespace TogglDesktop.ViewModels
             public string Name => _countryView.Name;
             public long ID => _countryView.ID;
         }
-
-        private class ProxySupportedHttpClientFactory : HttpClientFactory
-        {
-            public bool UseProxy { get; set; }
-            public IWebProxy Proxy { get; set; }
-            protected override HttpMessageHandler CreateHandler(CreateHttpClientArgs args)
-            {
-                var webRequestHandler = new WebRequestHandler
-                {
-                    UseProxy = this.UseProxy,
-                    UseCookies = false
-                };
-                if (webRequestHandler.UseProxy)
-                {
-                    webRequestHandler.Proxy = Proxy;
-                }
-
-                return webRequestHandler;
-            }
-        }
+    }
 
         public void Reset()
         {

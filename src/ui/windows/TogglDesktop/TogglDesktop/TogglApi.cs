@@ -979,36 +979,6 @@ private static extern bool toggl_signup_async(
 
 [DllImport(dll, CharSet = charset, CallingConvention = convention)]
 [return:MarshalAs(UnmanagedType.I1)]
-private static extern bool toggl_google_signup(
-        IntPtr context,
-[MarshalAs(UnmanagedType.LPWStr)]
-        string access_token,
-        UInt64 country_id);
-
-[DllImport(dll, CharSet = charset, CallingConvention = convention)]
-[return:MarshalAs(UnmanagedType.I1)]
-private static extern bool toggl_google_signup_async(
-        IntPtr context,
-[MarshalAs(UnmanagedType.LPWStr)]
-        string access_token,
-        UInt64 country_id);
-
-[DllImport(dll, CharSet = charset, CallingConvention = convention)]
-[return:MarshalAs(UnmanagedType.I1)]
-private static extern bool toggl_google_login(
-        IntPtr context,
-[MarshalAs(UnmanagedType.LPWStr)]
-        string access_token);
-
-[DllImport(dll, CharSet = charset, CallingConvention = convention)]
-[return:MarshalAs(UnmanagedType.I1)]
-private static extern bool toggl_google_login_async(
-        IntPtr context,
-[MarshalAs(UnmanagedType.LPWStr)]
-        string access_token);
-
-[DllImport(dll, CharSet = charset, CallingConvention = convention)]
-[return:MarshalAs(UnmanagedType.I1)]
 private static extern bool toggl_apple_login(
         IntPtr context,
 [MarshalAs(UnmanagedType.LPWStr)]

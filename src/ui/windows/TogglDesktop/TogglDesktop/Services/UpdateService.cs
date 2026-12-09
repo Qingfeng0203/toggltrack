@@ -81,9 +81,8 @@ namespace TogglDesktop.Services
                 {
                     Utils.DeleteFile(file.FullName);
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
-                    BugsnagService.NotifyBugsnag(e);
                     Toggl.NewError($"Unable to delete the file: {file.FullName}. Delete this file manually.", false);
                 }
             }
@@ -99,9 +98,8 @@ namespace TogglDesktop.Services
                     {
                         Utils.DeleteFile(file.FullName);
                     }
-                    catch (Exception e)
+                    catch (Exception)
                     {
-                        BugsnagService.NotifyBugsnag(e);
                         Toggl.NewError($"Unable to delete the file: {file.FullName}. Delete this file manually.", false);
                     }
                 }

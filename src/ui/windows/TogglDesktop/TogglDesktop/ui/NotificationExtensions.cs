@@ -14,9 +14,9 @@ namespace TogglDesktop
             {
                 icon.ShowCustomBalloon(element, animation, (int?)timeout?.TotalMilliseconds);
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                BugsnagService.NotifyBugsnag(new Exception("Failed to show a custom notification", e));
+                // Bugsnag 上报已移除（内网环境），气泡通知失败仅返回 false
                 return false;
             }
 

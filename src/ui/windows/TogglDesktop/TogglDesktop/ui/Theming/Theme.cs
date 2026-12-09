@@ -97,9 +97,9 @@ namespace TogglDesktop.Theming
                     }
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                BugsnagService.NotifyBugsnag(e);
+                // Bugsnag 上报已移除（内网环境），读取系统主题失败按未知主题处理
                 return null;
             }
         }

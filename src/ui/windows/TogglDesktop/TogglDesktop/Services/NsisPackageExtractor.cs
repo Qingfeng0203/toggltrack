@@ -24,7 +24,7 @@ namespace TogglDesktop.Services
                 }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
                 {
-                    BugsnagService.NotifyBugsnag(e);
+                    // Bugsnag 上报已移除（内网环境），忽略移动失败
                 }
 
                 try
@@ -43,7 +43,7 @@ namespace TogglDesktop.Services
                 }
                 catch (Exception e) when (e is Win32Exception || e is IOException || e is UnauthorizedAccessException)
                 {
-                    BugsnagService.NotifyBugsnag(e);
+                    // Bugsnag 上报已移除（内网环境），忽略安装失败
                 }
             }, cancellationToken);
         }

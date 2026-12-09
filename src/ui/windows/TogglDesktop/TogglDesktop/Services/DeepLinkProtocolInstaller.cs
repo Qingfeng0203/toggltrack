@@ -20,9 +20,9 @@ namespace TogglDesktop.Services
                 var commandKey = key?.OpenSubKey(@"shell\open\command", true) ?? key?.CreateSubKey(@"shell\open\command");
                 commandKey?.SetValue("", Assembly.GetExecutingAssembly().Location + " %1");
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                BugsnagService.NotifyBugsnag(e);
+                // Bugsnag 上报已移除（内网环境），协议注册失败静默忽略
             }
         }
     }

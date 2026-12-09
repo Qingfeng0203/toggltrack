@@ -34,7 +34,6 @@ static class Program
         Toggl.OnLogin += delegate (bool open, ulong user_id) {
             UserId = user_id;
         };
-        BugsnagService.Init();
 #if TOGGL_ALLOW_UPDATE_CHECK
         Toggl.UpdateService.InstallPendingUpdatesOnStartup();
 #endif

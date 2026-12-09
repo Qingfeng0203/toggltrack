@@ -301,16 +301,6 @@ public static partial class Toggl
     {
         toggl_reset_enable_SSO(ctx);
     }
-    
-    public static bool GoogleSignup(string access_token, long country_id)
-    {
-        return toggl_google_signup(ctx, access_token, Convert.ToUInt64(country_id));
-    }
-
-    public static bool GoogleLogin(string access_token)
-    {
-        return toggl_google_login(ctx, access_token);
-    }
 
     public static void PasswordForgot()
     {
@@ -1665,7 +1655,6 @@ public static partial class Toggl
     public static void ShowErrorAndNotify(string errmsg, Exception ex)
     {
         NewError(errmsg, true);
-        BugsnagService.NotifyBugsnag(ex);
     }
 
     public static bool AskToDeleteEntry(string guid)
