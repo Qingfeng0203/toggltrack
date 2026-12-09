@@ -211,7 +211,9 @@ namespace TogglDesktop
 
         private void pickSelected()
         {
-            if (list.SelectedItem is TodayTask task)
+            // 列表条目是我们手动创建的 ListBoxItem（任务对象放在 Tag 里），
+            // 因此 SelectedItem 是 ListBoxItem 而不是 TodayTask，必须从 Tag 取。
+            if (list.SelectedItem is ListBoxItem item && item.Tag is TodayTask task)
             {
                 Close();
                 host.Text = ""; // 清空输入，避免新计时带残留文本
