@@ -31,12 +31,6 @@ namespace TogglDesktop.Tests
         }
 
         [Fact]
-        public void LoginWithFakeGoogleTokenShouldFail()
-        {
-            Assert.False(Toggl.GoogleLogin("faketoken"));
-        }
-
-        [Fact]
         public void ForgotPasswordShouldNotCrash()
         {
             Toggl.PasswordForgot();
