@@ -126,7 +126,9 @@ namespace TogglDesktop
         private static void fillFrom(Dictionary<string, object> data)
         {
             var newTasks = new List<TodayTask>();
-            if (data.TryGetValue("tasks", out var rowsObj) && rowsObj is IEnumerable<object> rows)
+            // 注意：JavaScriptSerializer 把 JSON 数组反序列化为 ArrayList（非泛型 IEnumerable），
+            // 不是 object[]，因此不能用 IEnumerable<object> 模式匹配，否则永远匹配不到（实测踩坑）。
+            if (data.TryGetValue("tasks", out var rowsObj) && rowsObj is System.Collections.IEnumerable rows)
             {
                 foreach (var row in rows)
                 {
