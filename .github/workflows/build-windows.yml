@@ -79,7 +79,14 @@ jobs:
           # 这个 sln 会把 POCO 十个工程一起从源码编译，首次大约 10-20 分钟，不是卡死。
           & $msbuild $sln '/p:Configuration=Release' '/p:Platform=x64' '/t:Clean,Build' '/restore' '/m' '/v:m' '/nologo' 2>&1 | Tee-Object -FilePath build.log
           $ec = $LASTEXITCODE
-          if ($ec -ne 0) { throw "编译失败（退出码 $ec）" }
+          if ($ec -ne 0) {
+            # 把真实编译错误行转成 ::error:: 注解，匿名 API 也能读到
+            Select-String -Path build.log -Pattern ": error " |
+              Select-Object -First 30 | ForEach-Object {
+                Write-Host "::error::$($_.Line.Trim())"
+              }
+            throw "编译失败（退出码 $ec）"
+          }
 
       - name: 上传编译日志（排查用）
         if: always()
