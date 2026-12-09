@@ -152,6 +152,7 @@
       <HintPath>C:\Windows\Microsoft.NET\Framework\v4.0.30319\System.Runtime.WindowsRuntime.UI.Xaml.dll</HintPath>
     </Reference>
     <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Xaml" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
@@ -289,6 +290,8 @@
     <Compile Include="ui\Localization\Localization.Fallback.cs" />
     <Compile Include="ui\Configuration\MirrorUrlStore.cs" />
     <Compile Include="ui\Configuration\LocalModeStore.cs" />
+    <Compile Include="ui\Configuration\TodayTasksStore.cs" />
+    <Compile Include="ui\controls\TodayTasksDropdown.cs" />
     <Compile Include="ui\Theming\Theme.cs" />
     <Compile Include="ui\Theming\ThemeResourceDictionary.cs" />
     <Compile Include="ui\Theming\ThemeType.cs" />
@@ -377,6 +380,9 @@
     </Compile>
     <Compile Include="ui\views\TimerEntryListView.xaml.cs">
       <DependentUpon>TimerEntryListView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ui\views\TodayTasksPanel.xaml.cs">
+      <DependentUpon>TodayTasksPanel.xaml</DependentUpon>
     </Compile>
     <Compile Include="ui\windows\IdleNotificationWindow.xaml.cs">
       <DependentUpon>IdleNotificationWindow.xaml</DependentUpon>
@@ -625,6 +631,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="ui\views\LoginView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ui\views\TodayTasksPanel.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

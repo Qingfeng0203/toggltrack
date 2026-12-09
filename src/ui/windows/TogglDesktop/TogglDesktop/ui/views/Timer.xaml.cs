@@ -28,7 +28,17 @@ namespace TogglDesktop
             ViewModel = new TimerViewModel(false);
             ViewModel.WhenValueChanged(x => x.IsRunning).Where(isRunning => !isRunning).Subscribe(_ => FocusFirstInput());
             Toggl.OnMinitimerAutocomplete += this.onMiniTimerAutocomplete;
+
+            // v2: 主界面输入框挂「今日任务列表」下拉（仅无计时任务时可弹出，
+            // 输入时模糊匹配高亮，双击开始计时；Enter 保持原逻辑不受影响）
+            this.todayTasksDropdown.Attach(
+                this.descriptionTextBox,
+                () => !this.ViewModel.IsRunning,
+                task => TodayTasksStore.StartOrSwitch(task, preventOnApp: false),
+                this.descriptionAutoComplete);
         }
+
+        private readonly TodayTasksDropdown todayTasksDropdown = new TodayTasksDropdown();
 
         #region toggl events
 

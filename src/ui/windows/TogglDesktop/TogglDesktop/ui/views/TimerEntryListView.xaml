@@ -84,10 +84,12 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <!-- v2: 今日任务列表（Timer 下方，可收起） -->
+            <RowDefinition Height="Auto"/>
             <RowDefinition />
         </Grid.RowDefinitions>
 
-        <TabControl Grid.Row="1" Name="TabControl" SelectedIndex="{Binding SelectedTab}"
+        <TabControl Grid.Row="2" Name="TabControl" SelectedIndex="{Binding SelectedTab}"
                     UseLayoutRounding="True">
             <TabItem Header="{DynamicResource s_list}">
                 <toggl:TimeEntryList x:Name="Entries"
@@ -111,5 +113,7 @@
         <toggl:Timer Grid.Row="0"
                      x:Name="Timer"
                      FocusTimeEntryList="onFocusTimeEntryList" />
+
+        <toggl:TodayTasksPanel Grid.Row="1" x:Name="TodayTasks" />
     </Grid>
 </UserControl>

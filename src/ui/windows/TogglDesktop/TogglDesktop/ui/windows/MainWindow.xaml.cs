@@ -297,7 +297,16 @@ namespace TogglDesktop
             this.syncingIndicator.Hide();
 
             this.SetMiniTimerVisible(Toggl.GetMiniTimerVisible(), true);
+
+            // v2: 今日任务列表——启动先读缓存再后台拉新（镜像地址此时才可用）
+            TodayTasksStore.Initialize();
+            this.todayTasksRefreshTimer.Tick += (_, __) => TodayTasksStore.CheckDailyRefresh();
+            this.todayTasksRefreshTimer.Start();
         }
+
+        /// <summary>v2: 每分钟检查一次，当天 7:00 后自动刷新今日任务列表</summary>
+        private readonly DispatcherTimer todayTasksRefreshTimer =
+            new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
 
         public void loadPositions()
         {
