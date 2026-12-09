@@ -18,11 +18,12 @@
                 <TextBlock Text="▼" x:Name="expandIcon" x:FieldModifier="private"
                            FontSize="9" VerticalAlignment="Center" Margin="0 0 6 0"
                            Foreground="#999999" />
-                <TextBlock Style="{DynamicResource Toggl.BodyText}"
-                           VerticalAlignment="Center">
-                    <Run Text="今日任务列表" />
-                    <Run x:Name="countText" x:FieldModifier="private" Foreground="#999999" />
-                </TextBlock>
+                <TextBlock Text="今日任务列表" x:Name="headerText" x:FieldModifier="private"
+                           Style="{DynamicResource Toggl.BodyText}"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="countText" x:FieldModifier="private"
+                           Style="{DynamicResource Toggl.BodyGrayishText}"
+                           FontSize="11" Margin="6 0 0 0" VerticalAlignment="Center" />
             </StackPanel>
             <ListBox x:Name="taskList" x:FieldModifier="private"
                      BorderThickness="0" Background="Transparent"

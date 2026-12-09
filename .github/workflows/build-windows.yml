@@ -77,8 +77,18 @@ jobs:
           # 所以镜像必须换，前面那两个前置步骤就是换镜像后必须补的差异。
           #
           # 这个 sln 会把 POCO 十个工程一起从源码编译，首次大约 10-20 分钟，不是卡死。
-          & $msbuild $sln '/p:Configuration=Release' '/p:Platform=x64' '/t:Clean,Build' '/restore' '/m' '/v:m' '/nologo'
-          if ($LASTEXITCODE -ne 0) { throw "编译失败（退出码 $LASTEXITCODE）" }
+          & $msbuild $sln '/p:Configuration=Release' '/p:Platform=x64' '/t:Clean,Build' '/restore' '/m' '/v:m' '/nologo' 2>&1 | Tee-Object -FilePath build.log
+          $ec = $LASTEXITCODE
+          if ($ec -ne 0) { throw "编译失败（退出码 $ec）" }
+
+      - name: 上传编译日志（排查用）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: 收集产物
         uses: actions/upload-artifact@v4
