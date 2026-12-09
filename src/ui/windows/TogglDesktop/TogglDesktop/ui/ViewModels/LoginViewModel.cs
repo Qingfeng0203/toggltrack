@@ -273,12 +273,11 @@ namespace TogglDesktop.ViewModels
             public string Name => _countryView.Name;
             public long ID => _countryView.ID;
         }
-    }
 
         public void Reset()
         {
             SnoozeValidation();
-            
+
             Email = null;
             Password = null;
             SelectedCountry = null;
