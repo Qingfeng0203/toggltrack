@@ -43,7 +43,7 @@ namespace TogglDesktop
 
         private static readonly List<TodayTask> tasks = new List<TodayTask>();
         private static string cacheDate = "";
-        private static bool fetchedToday;
+        private static DateTime lastFailedFetch = DateTime.MinValue;
 
         /// <summary>当前任务列表（可能来自缓存或网络）。UI 线程订阅 Changed 后刷新。</summary>
         public static IReadOnlyList<TodayTask> Tasks => tasks;
@@ -77,14 +77,15 @@ namespace TogglDesktop
             RefreshAsync();
         }
 
-        /// <summary>每分钟调用一次：当天 7:00 后且尚未成功拉取过 → 自动刷新。</summary>
+        /// <summary>每分钟调用一次：当天 7:00 后若尚未拿到「今天日期」的任务 → 自动刷新。
+        /// 以缓存日期与当天比较，天然支持跨日重置（昨天拉过今天仍会拉）。</summary>
         public static void CheckDailyRefresh()
         {
             var now = DateTime.Now;
-            if (now.Hour >= 7 && !fetchedToday)
-            {
-                RefreshAsync();
-            }
+            if (now.Hour < 7) return;
+            if (cacheDate == now.ToString("yyyy-MM-dd")) return; // 已有今天的数据
+            if ((now - lastFailedFetch).TotalMinutes < 60) return; // 失败后 1 小时内不重试
+            RefreshAsync();
         }
 
         private static string cachePath()
@@ -202,6 +203,7 @@ namespace TogglDesktop
                         var msg = t.IsFaulted && t.Exception != null
                             ? t.Exception.GetBaseException().Message : "空响应";
                         Toggl.Debug("TodayTasks: 拉取失败 " + msg);
+                        lastFailedFetch = DateTime.Now;
                         return;
                     }
                     try
@@ -214,15 +216,16 @@ namespace TogglDesktop
                         }
                         fillFrom(data);
                         var date = asString(data, "date");
-                        saveCache(string.IsNullOrEmpty(date) ? DateTime.Now.ToString("yyyy-MM-dd") : date,
-                                  t.Result);
-                        fetchedToday = true;
+                        if (string.IsNullOrEmpty(date)) date = DateTime.Now.ToString("yyyy-MM-dd");
+                        cacheDate = date; // 成功后记录数据日期，供 CheckDailyRefresh 跨日判断
+                        saveCache(date, t.Result);
                         Toggl.Debug("TodayTasks: 拉取成功，共 " + tasks.Count + " 个任务");
                         onChanged();
                     }
                     catch (Exception e)
                     {
                         Toggl.Debug("TodayTasks: 解析失败 " + e.Message);
+                        lastFailedFetch = DateTime.Now;
                     }
                 }, TaskScheduler.FromCurrentSynchronizationContext());
             }
