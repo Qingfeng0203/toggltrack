@@ -7,6 +7,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 
 namespace TogglDesktop
@@ -64,7 +65,7 @@ namespace TogglDesktop
         public bool IsOpen => popup.IsOpen;
 
         /// <summary>绑定到输入框。suppressAutoComplete 用于避免与原有历史补全弹层重叠。</summary>
-        public void Attach(TextBox textBox, Func<bool> canOpenWhen, Action<TodayTask> onPickTask,
+        internal void Attach(TextBox textBox, Func<bool> canOpenWhen, Action<TodayTask> onPickTask,
             AutoCompletionPopup suppressAutoComplete = null)
         {
             this.host = textBox;
