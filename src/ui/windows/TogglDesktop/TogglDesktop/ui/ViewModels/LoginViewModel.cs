@@ -223,33 +223,6 @@ namespace TogglDesktop.ViewModels
             return await Task.Run(() => confirmAction(email, password, selectedCountryId));
         }
 
-        private static HttpClientFactory HttpClientFactoryFromProxySettings(Toggl.TogglSettingsView settings)
-        {
-            var proxyHttpClientFactory = new ProxySupportedHttpClientFactory
-            {
-                UseProxy = settings.UseProxy
-            };
-            if (settings.AutodetectProxy)
-            {
-                proxyHttpClientFactory.Proxy = WebRequest.DefaultWebProxy;
-            }
-            else if (settings.UseProxy)
-            {
-                if (!Uri.CheckHostName(settings.ProxyHost).Equals(UriHostNameType.Unknown))
-                {
-                    var proxy = new WebProxy(settings.ProxyHost + ":" + settings.ProxyPort, true);
-
-                    if (!string.IsNullOrEmpty(settings.ProxyUsername))
-                    {
-                        proxy.Credentials = new NetworkCredential(settings.ProxyUsername, settings.ProxyPassword);
-                    }
-                    proxyHttpClientFactory.Proxy = proxy;
-                }
-            }
-
-            return proxyHttpClientFactory;
-        }
-
         public void SetLinkSSOMode(string confirmationCode, string email)
         {
             if (!string.IsNullOrEmpty(confirmationCode))
