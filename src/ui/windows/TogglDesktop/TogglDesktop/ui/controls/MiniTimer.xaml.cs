@@ -33,10 +33,6 @@ namespace TogglDesktop
                 () => !this.ViewModel.IsRunning,
                 task => TodayTasksStore.StartOrSwitch(task, preventOnApp: true),
                 this.descriptionAutoComplete);
-
-            this.timer.MouseCaptured += OnMouseCaptured;
-
-            KeyboardShortcuts.RegisterShortcuts(this);
         }
 
         public event MouseButtonEventHandler MouseCaptured;

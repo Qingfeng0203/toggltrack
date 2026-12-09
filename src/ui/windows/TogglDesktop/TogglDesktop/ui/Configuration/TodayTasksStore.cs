@@ -60,7 +60,8 @@ namespace TogglDesktop
         static TodayTasksStore()
         {
             // 跟踪运行状态：主界面/迷你窗口/任务面板双击都依赖它做「先停再启」
-            Toggl.OnRunningTimerState += te => IsRunning = te != null;
+            // 注意 TogglTimeEntryView 是 struct（不可与 null 比较），且该事件只在有计时运行时触发
+            Toggl.OnRunningTimerState += te => IsRunning = true;
             Toggl.OnStoppedTimerState += () => IsRunning = false;
         }
 
