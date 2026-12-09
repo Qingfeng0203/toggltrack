@@ -35,6 +35,9 @@ namespace TogglDesktop
         {
             this.InitializeComponent();
             TodayTasksStore.Changed += this.refresh;
+            // 保险：若数据在面板构造前已加载（Changed 事件错过），立即自刷一次
+            if (TodayTasksStore.HasData)
+                this.refresh();
         }
 
         private void refresh()

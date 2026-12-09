@@ -11,7 +11,7 @@
     <Border Background="{DynamicResource Toggl.CardBackground}"
             BorderBrush="{DynamicResource Toggl.SelectionElements.Disabled.Background}"
             BorderThickness="0 0 0 1"
-            Visibility="{Binding PanelVisibility, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+            Visibility="{Binding PanelVisibility, RelativeSource={RelativeSource AncestorType=UserControl}}">
         <StackPanel Margin="14 4 14 6">
             <StackPanel Orientation="Horizontal" Cursor="Hand"
                         MouseLeftButtonDown="onHeaderClick">
