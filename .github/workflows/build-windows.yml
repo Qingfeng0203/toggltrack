@@ -105,3 +105,22 @@ jobs:
             src/ui/windows/TogglDesktop/TogglDesktop/bin/x64/Release/
           if-no-files-found: error
           retention-days: 14
+
+      - name: 发布 Release（匿名可下载）
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v2-build-" + (Get-Date -Format "yyyyMMdd") + "-" + $env:GITHUB_RUN_NUMBER
+          $dir = "src\ui\windows\TogglDesktop\TogglDesktop\bin\x64\Release"
+          Write-Host "打包 $dir"
+          Compress-Archive -Path "$dir\*" -DestinationPath TogglDesktop-x64-Release.zip -Force
+          $err = gh release create $tag TogglDesktop-x64-Release.zip `
+            --title "TogglDesktop x64 Release ($tag)" `
+            --notes "自动编译产物（今日任务列表 v2 打通版本）。升级方法：整目录替换 exe + DLL，首选项镜像地址改为 http://10.104.23.127:8081" 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "create 失败（可能 tag 已存在），尝试 upload: $err"
+            gh release upload $tag TogglDesktop-x64-Release.zip --clobber
+          }
+          Write-Host "Release: https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$tag"
